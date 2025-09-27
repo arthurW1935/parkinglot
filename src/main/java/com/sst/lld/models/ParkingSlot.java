@@ -1,0 +1,65 @@
+package com.sst.lld.models;
+
+import com.sst.lld.models.enums.SlotType;
+import com.sst.lld.models.vehicle.ElectricCar;
+import com.sst.lld.models.vehicle.ElectricVehicle;
+import com.sst.lld.models.vehicle.Vehicle;
+
+public class ParkingSlot {
+    private final String slotId;
+    private final SlotType type;
+    private final int floor;
+    private final boolean hasChargingStation;
+    private Vehicle parkedVehicle;
+    private boolean isOccupied;
+
+    public ParkingSlot(String slotId, SlotType type, int floor, boolean hasChargingStation) {
+        this.slotId = slotId;
+        this.type = type;
+        this.floor = floor;
+        this.hasChargingStation = hasChargingStation;
+        this.isOccupied = false;
+    }
+
+    public boolean canFit(Vehicle vehicle) {
+        return !isOccupied && type.canFit(vehicle.getType()) &&
+                (!(vehicle instanceof ElectricVehicle) || hasChargingStation);
+    }
+
+    public void parkVehicle(Vehicle vehicle) {
+        if (!canFit(vehicle)) {
+            throw new IllegalStateException("Cannot park vehicle in this slot");
+        }
+        this.parkedVehicle = vehicle;
+        this.isOccupied = true;
+
+        if (vehicle instanceof ElectricVehicle && hasChargingStation) {
+            ((ElectricVehicle) vehicle).setUsingCharging(true);
+        }
+    }
+
+    public Vehicle removeVehicle() {
+        Vehicle vehicle = parkedVehicle;
+        parkedVehicle = null;
+        isOccupied = false;
+
+        if (vehicle instanceof ElectricVehicle) {
+            ((ElectricVehicle) vehicle).setUsingCharging(false);
+        }
+
+        return vehicle;
+    }
+
+    public String getSlotId() { return slotId; }
+    public SlotType getType() { return type; }
+    public int getFloor() { return floor; }
+    public boolean hasChargingStation() { return hasChargingStation; }
+    public boolean isOccupied() { return isOccupied; }
+    public Vehicle getParkedVehicle() { return parkedVehicle; }
+
+    @Override
+    public String toString() {
+        return slotId + " (Floor " + floor + ", " + type +
+                (hasChargingStation ? ", Charging Available" : "") + ")";
+    }
+}
