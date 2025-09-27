@@ -149,11 +149,9 @@ classDiagram
         +pay(amount: double)
     }
 
-    class CreditCardPayment
-    class UpiPayment
-    class PaymentService {
-        +processPayment(amount: double, method: PaymentMethod)
-    }
+    class CardPayment
+    class DigitalPayment
+    class CashPayment
 
     ParkingService --> ParkingLot
     ParkingService --> Ticket
@@ -168,9 +166,9 @@ classDiagram
     HourlyPricingStrategy ..|> PricingStrategy
     NearestFirstAllocationStrategy ..|> SlotAllocationStrategy
     RandomAllocationStrategy ..|> SlotAllocationStrategy
-    CreditCardPayment ..|> PaymentMethod
-    UpiPayment ..|> PaymentMethod
-    PaymentService --> PaymentMethod
+    CardPayment ..|> PaymentMethod
+    DigitalPayment ..|> PaymentMethod
+    CashPayment ..|> PaymentMethod
 ```
 
 ---
